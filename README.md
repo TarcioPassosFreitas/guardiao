@@ -2,17 +2,19 @@
 
 **Monitor local de violência na tela do computador.** Reconhece cenas de briga entre pessoas no que aparece na tela, guarda a evidência no próprio computador e avisa o responsável por e-mail, sem enviar imagem nenhuma.
 
-### [⬇ Baixar para Windows](../../releases/latest/download/Guardiao-windows.zip)
+### [⬇ Baixar para Windows](../../releases/latest/download/Guardiao-Instalar.exe)
 
-Windows 10 ou 11, 64 bits · não precisa de placa de vídeo · gratuito · [todas as versões](../../releases)
+Windows 10 ou 11, 64 bits · não precisa de placa de vídeo · gratuito · [página do projeto](https://tarciopassosfreitas.github.io/guardiao/) · [todas as versões](../../releases)
 
 ---
 
 ## Como usar
 
-1. **Extraia** a pasta inteira do `.zip` (não rode de dentro dele).
-2. Abra **`1-CONFIGURAR.bat`**. Ele pergunta o e-mail que vai receber os avisos e a conta que vai enviá-los, guarda a senha cifrada no próprio computador e manda uma mensagem de teste. Só termina se o teste chegar.
-3. Abra **`2-INICIAR.bat`** e deixe a janela aberta. Para parar, feche a janela.
+1. **Baixe e abra** `Guardiao-Instalar.exe`. Ele instala só para o seu usuário, sem pedir senha de administrador, e cria os atalhos.
+2. **Configure o aviso.** O instalador abre a configuração no fim: ela pergunta o e-mail que vai receber os avisos e a conta que vai enviá-los, guarda a senha cifrada no próprio computador e manda uma mensagem de teste. Só termina se o teste chegar.
+3. **Inicie** pelo atalho **Guardião** na área de trabalho e deixe a janela aberta. Para parar, feche a janela.
+
+Prefere sem instalador? Baixe [`Guardiao-windows.zip`](../../releases/latest/download/Guardiao-windows.zip), extraia a pasta e use `1-CONFIGURAR.bat` e `2-INICIAR.bat`.
 
 > **Gmail:** a senha comum é recusada. Crie uma *senha de aplicativo* em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) e use essa.
 

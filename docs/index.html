@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardião: monitor local de violência na tela</title>
+<meta name="description" content="Guardião reconhece cenas de violência física na tela do computador, guarda a evidência no próprio computador e avisa o responsável por e-mail, sem enviar imagem. Gratuito, para Windows.">
+<meta property="og:title" content="Guardião: monitor local de violência na tela">
+<meta property="og:description" content="Avisa o responsável quando há violência na tela. Nenhuma imagem sai do computador.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238a2b2b' d='M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.500 12-15V7z'/%3E%3Ccircle cx='16' cy='15' r='4.500' fill='%23fff'/%3E%3C/svg%3E">
+<!-- Página estática, sem script, sem fonte externa e sem rastreador: nada é carregado de terceiros. -->
+<style>
+  :root {
+    --papel: #f6f3ee; --cartao: #fffdf9; --tinta: #1c1a17; --suave: #5d574e; --linha: #ded7cb;
+    --realce: #8a2b2b; --realce-forte: #6d1f1f; --sobre-realce: #fff8f3; --apoio: #2f5d8a;
+    --fundo-escuro: #1c1a17; --sobre-escuro: #f1ece3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --papel: #151412; --cartao: #1e1c19; --tinta: #efeae1; --suave: #a8a093; --linha: #37332d;
+      --realce: #d9736a; --realce-forte: #e58c83; --sobre-realce: #1a0f0e; --apoio: #86b3df;
+      --fundo-escuro: #0d0c0b; --sobre-escuro: #efeae1;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--papel); color: var(--tinta);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: var(--apoio); }
+  .faixa { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 72px 0; }
+  .rotulo { font-size: 13px; letter-spacing: .09em; text-transform: uppercase; color: var(--realce); font-weight: 600; }
+  h2 { font-size: clamp(28px, 4vw, 38px); margin: 10px 0 18px; }
+  .abre { color: var(--suave); max-width: 62ch; }
+
+  /* topo */
+  header { border-bottom: 1px solid var(--linha); }
+  .topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; }
+  .marca { display: flex; align-items: center; gap: 10px; font-family: Georgia, serif; font-size: 21px; font-weight: 600; color: var(--tinta); text-decoration: none; }
+  .marca svg { width: 26px; height: 26px; }
+  nav { display: flex; gap: 22px; align-items: center; font-size: 15px; }
+  nav a { color: var(--suave); text-decoration: none; }
+  nav a:hover { color: var(--tinta); }
+  nav a.botao-pequeno { color: var(--sobre-realce); background: var(--realce); padding: 8px 14px; border-radius: 6px; font-weight: 600; }
+  @media (max-width: 720px) { nav a:not(.botao-pequeno) { display: none; } }
+
+  /* abertura */
+  .abertura { padding: 64px 0 76px; }
+  .abertura .faixa { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+  h1 { font-size: clamp(34px, 5.4vw, 56px); margin: 14px 0 20px; }
+  h1 em { font-style: normal; color: var(--realce); }
+  .abertura p.abre { font-size: 19px; }
+  .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 30px; }
+  .botao {
+    display: inline-flex; align-items: center; gap: 10px; background: var(--realce); color: var(--sobre-realce);
+    padding: 15px 24px; border-radius: 8px; font-weight: 600; font-size: 18px; text-decoration: none;
+    transition: background .15s;
+  }
+  .botao:hover { background: var(--realce-forte); }
+  .botao svg { width: 20px; height: 20px; }
+  a:focus-visible { outline: 3px solid var(--apoio); outline-offset: 3px; border-radius: 4px; }
+  .requisitos { font-size: 14px; color: var(--suave); margin-top: 14px; }
+
+  /* exemplo do aviso */
+  figure { margin: 0; }
+  .aviso { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px -22px rgba(0,0,0,.45); }
+  .aviso .barra { background: var(--realce); color: var(--sobre-realce); padding: 14px 18px; font-weight: 600; }
+  .aviso .corpo { padding: 18px; font-size: 15px; }
+  .aviso dl { margin: 14px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+  .aviso dt { color: var(--suave); }
+  .aviso dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .aviso .nota { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linha); color: var(--suave); font-size: 14px; }
+  figcaption { font-size: 13px; color: var(--suave); margin-top: 10px; text-align: center; }
+
+  /* três fatos */
+  .fatos { background: var(--fundo-escuro); color: var(--sobre-escuro); padding: 34px 0; }
+  .fatos .faixa { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .fatos strong { display: block; font-family: Georgia, serif; font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .fatos span { opacity: .78; font-size: 15px; }
+
+  /* como funciona */
+  .passos { list-style: none; margin: 34px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: passo; }
+  .passos li { counter-increment: passo; background: var(--cartao); border: 1px solid var(--linha); border-radius: 10px; padding: 20px; position: relative; }
+  .passos li::before { content: counter(passo); font-family: Georgia, serif; font-size: 30px; color: var(--realce); display: block; margin-bottom: 6px; }
+  .passos h3 { font-size: 19px; margin-bottom: 6px; }
+  .passos p { font-size: 15px; color: var(--suave); }
+
+  /* resultados */
+  .medidas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 34px; }
+  .medida { border-top: 3px solid var(--realce); padding-top: 14px; }
+  .medida.falso { border-color: var(--apoio); }
+  .medida b { font-family: Georgia, serif; font-size: 46px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; display: block; }
+  .medida p { font-size: 15px; color: var(--suave); margin-top: 8px; }
+  .medida small { display: block; margin-top: 6px; font-size: 13px; color: var(--suave); opacity: .85; }
+  .condicoes { margin-top: 28px; font-size: 14px; color: var(--suave); max-width: 80ch; }
+
+  /* leia antes */
+  .cuidado { background: var(--cartao); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .lista { margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 40px; }
+  .lista li { padding-left: 18px; border-left: 3px solid var(--linha); }
+  .lista b { display: block; }
+  .lista span { color: var(--suave); font-size: 15.5px; }
+
+  /* instalar */
+  .instalar ol { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: i; max-width: 70ch; }
+  .instalar li { counter-increment: i; padding: 16px 0 16px 54px; position: relative; border-bottom: 1px solid var(--linha); }
+  .instalar li::before { content: counter(i); position: absolute; left: 0; top: 14px; width: 36px; height: 36px; border-radius: 50%; background: var(--realce); color: var(--sobre-realce); display: grid; place-items: center; font-weight: 700; }
+  .instalar li span { display: block; color: var(--suave); font-size: 15.5px; }
+  .dica { margin-top: 22px; font-size: 15px; color: var(--suave); max-width: 70ch; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: .92em; background: color-mix(in srgb, var(--linha) 55%, transparent); padding: 1px 5px; border-radius: 4px; }
+
+  /* sobre */
+  .sobre .faixa { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .sobre p + p { margin-top: 14px; }
+  .ficha { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; align-content: start; }
+  .ficha dt { color: var(--suave); font-size: 14px; }
+  .ficha dd { margin: 0; }
+
+  footer { border-top: 1px solid var(--linha); padding: 28px 0 44px; font-size: 14px; color: var(--suave); }
+
+  @media (max-width: 900px) {
+    .abertura .faixa, .sobre .faixa { grid-template-columns: 1fr; gap: 36px; }
+    .passos, .medidas { grid-template-columns: repeat(2, 1fr); }
+    .fatos .faixa, .lista { grid-template-columns: 1fr; gap: 18px; }
+    section { padding: 54px 0; }
+  }
+  @media (max-width: 520px) {
+    .passos, .medidas { grid-template-columns: 1fr; }
+    .botao { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="faixa topo">
+    <a class="marca" href="#inicio" aria-label="Guardião, início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2 4 7v8c0 7.5 5 13 12 15 7-2 12-7.5 12-15V7z" opacity=".9"/><circle cx="16" cy="15" r="4.500" fill="var(--papel)"/></svg>
+      Guardião
+    </a>
+    <nav aria-label="Seções">
+      <a href="#como">Como funciona</a>
+      <a href="#medido">O que foi medido</a>
+      <a href="#antes">Antes de usar</a>
+      <a href="#sobre">Sobre</a>
+      <a class="botao-pequeno" href="#baixar">Baixar</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+<section class="abertura">
+  <div class="faixa">
+    <div>
+      <p class="rotulo">Trabalho de Conclusão de Curso · Engenharia de Computação · UEFS</p>
+      <h1>Um aviso quando há violência na tela. <em>Nenhuma imagem sai do computador.</em></h1>
+      <p class="abre">O Guardião observa a tela do computador, reconhece cenas de briga entre pessoas e avisa o responsável por e-mail. A análise é feita no próprio computador, sem servidor e sem conta em serviço nenhum.</p>
+      <div class="acoes" id="baixar">
+        <a class="botao" href="https://github.com/TarcioPassosFreitas/guardiao/releases/latest/download/Guardiao-Instalar.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>
+          Baixar para Windows
+        </a>
+        <a href="#instalar">Como instalar</a>
+      </div>
+      <p class="requisitos">Windows 10 ou 11, 64 bits · não precisa de placa de vídeo · gratuito ·
+        <a href="https://github.com/TarcioPassosFreitas/guardiao/releases/latest/download/Guardiao-windows.zip">versão sem instalador (.zip)</a></p>
+    </div>
+
+    <figure>
+      <div class="aviso" role="img" aria-label="Exemplo do e-mail de aviso: categoria violência, horário, nota e o caminho do arquivo no computador, sem imagem anexada">
+        <div class="barra">Guardião · evento de violência</div>
+        <div class="corpo">
+          <p>Um evento foi confirmado no computador monitorado.</p>
+          <dl>
+            <dt>Categoria</dt><dd>violência física</dd>
+            <dt>Quando</dt><dd>09/11/2026, 20:14</dd>
+            <dt>Confiança</dt><dd>0,9998</dd>
+            <dt>Evidência</dt><dd>Documentos\Guardiao\evidencias\438f…</dd>
+          </dl>
+          <p class="nota">Esta mensagem não tem anexo. A imagem está gravada apenas no computador.</p>
+        </div>
+      </div>
+      <figcaption>Exemplo do aviso que o responsável recebe</figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="fatos">
+  <div class="faixa">
+    <div><strong>Tudo no próprio computador</strong><span>Roda em CPU comum, com um classificador de 5 milhões de parâmetros. Não há servidor.</span></div>
+    <div><strong>Cerca de dois segundos</strong><span>É o tempo entre a cena aparecer na tela e o evento ser confirmado.</span></div>
+    <div><strong>E-mail sem imagem</strong><span>O aviso diz o que houve, quando e onde o arquivo está. Para ver, é preciso ir até o computador.</span></div>
+  </div>
+</div>
+
+<section id="porque">
+  <div class="faixa">
+    <p class="rotulo">Por que existe</p>
+    <h2>A moderação das plataformas não alcança o que já está na tela</h2>
+    <p class="abre">Em 2023, reportagens mostraram comunidades de mensagens usadas por criminosos para expor adolescentes a cenas de agressão e a desafios de automutilação, sem que os responsáveis tivessem sinal do que acontecia. A moderação age depois da publicação e dentro de cada serviço. Os aplicativos de supervisão parental, por sua vez, dependem de enviar dados a um servidor e são mal avaliados por quem é monitorado. O Guardião testa outro caminho: analisar localmente, avisar sem expor a imagem e deixar a conversa para as pessoas.</p>
+  </div>
+</section>
+
+<section id="como" class="cuidado">
+  <div class="faixa">
+    <p class="rotulo">Como funciona</p>
+    <h2>Da tela ao aviso, em quatro passos</h2>
+    <ol class="passos">
+      <li><h3>Captura</h3><p>A tela é fotografada três vezes por segundo. As capturas ficam só na memória.</p></li>
+      <li><h3>Classificação</h3><p>Uma rede EfficientNet-B0 dá uma nota a cada captura. Para vídeo pequeno, a tela é examinada em 25 regiões.</p></li>
+      <li><h3>Confirmação</h3><p>Um quadro suspeito não basta: o evento só é declarado com 5 capturas suspeitas em 10 segundos.</p></li>
+      <li><h3>Evidência e aviso</h3><p>A captura é gravada em uma pasta local, a decisão é registrada e o e-mail segue sem anexo.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="medido">
+  <div class="faixa">
+    <p class="rotulo">O que foi medido</p>
+    <h2>Quanto acerta e quanto erra</h2>
+    <p class="abre">Os números vêm de 285 clipes de teste reproduzidos na tela em cinco tamanhos, em um notebook comum, sem placa de vídeo dedicada.</p>
+    <div class="medidas">
+      <div class="medida"><b>84%</b><p>das cenas violentas em tela cheia geram aviso</p><small>78 de 93</small></div>
+      <div class="medida"><b>73%</b><p>quando o vídeo ocupa 30% da largura da tela</p><small>61 de 83</small></div>
+      <div class="medida falso"><b>1,5%</b><p>das cenas sem violência geram aviso indevido</p><small>6 de 406</small></div>
+      <div class="medida falso"><b>4,7%</b><p>das telas paradas geram aviso indevido</p><small>14 de 300</small></div>
+    </div>
+    <p class="condicoes">As cenas duram cerca de cinco segundos e as telas de fundo são montagens, não gravações de uso. O número de avisos indevidos por hora em uso contínuo ainda não foi medido. O texto completo do trabalho descreve o protocolo e os intervalos de confiança.</p>
+  </div>
+</section>
+
+<section id="antes" class="cuidado">
+  <div class="faixa">
+    <p class="rotulo">Leia antes de usar</p>
+    <h2>O que ele não faz, e o que você precisa saber</h2>
+    <ul class="lista">
+      <li><b>Ele erra.</b><span>Trate cada aviso como motivo para conversar, e não como prova.</span></li>
+      <li><b>Só violência física em imagem.</b><span>Não lê conversas, não ouve áudio e não detecta aliciamento. Conteúdo de teor sexual fica para uma segunda versão.</span></li>
+      <li><b>Vídeo muito pequeno é difícil.</b><span>Com o vídeo em 12% da largura da tela, só uma em cada cinco cenas gera aviso.</span></li>
+      <li><b>A pessoa acompanhada fica sabendo.</b><span>O programa mostra uma notificação ao iniciar e a cada evento. Converse com ela antes de instalar.</span></li>
+      <li><b>As evidências não são cifradas.</b><span>Ficam em <code>Documentos\Guardiao</code>; quem usa aquela conta do Windows consegue abrir e apagar.</span></li>
+      <li><b>Use apenas onde você pode.</b><span>Em computador seu ou de menor sob sua responsabilidade.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="instalar" class="instalar">
+  <div class="faixa">
+    <p class="rotulo">Como instalar</p>
+    <h2>Três passos, uma vez só</h2>
+    <ol>
+      <li><b>Baixe e abra o instalador.</b><span>Ele instala só para o seu usuário, sem pedir senha de administrador, e cria os atalhos.</span></li>
+      <li><b>Configure o aviso.</b><span>Informe o e-mail que recebe os avisos e a conta que os envia. A senha fica cifrada no próprio computador, e uma mensagem de teste confirma que funcionou.</span></li>
+      <li><b>Inicie o monitor.</b><span>Use o atalho <em>Guardião</em> na área de trabalho e deixe a janela aberta. Para parar, feche a janela.</span></li>
+    </ol>
+    <p class="dica"><b>Gmail:</b> a senha comum é recusada. Crie uma senha de aplicativo em <a href="https://myaccount.google.com/apppasswords">myaccount.google.com/apppasswords</a>.</p>
+    <p class="dica"><b>Aviso do Windows:</b> o programa não tem assinatura digital paga, então o Windows pode mostrar "O Windows protegeu o computador". Clique em <em>Mais informações</em> e em <em>Executar assim mesmo</em>. O SHA-256 de cada versão está na <a href="https://github.com/TarcioPassosFreitas/guardiao/releases/latest">página da versão</a>.</p>
+  </div>
+</section>
+
+<section id="sobre" class="sobre cuidado">
+  <div class="faixa">
+    <div>
+      <p class="rotulo">Sobre o projeto</p>
+      <h2>Um trabalho de graduação, medido e com limites declarados</h2>
+      <p>O Guardião é o Trabalho de Conclusão de Curso de Tárcio Passos Freitas em Engenharia de Computação, na Universidade Estadual de Feira de Santana. O trabalho propõe um protocolo que avalia o alarme por evento, e não só por quadro, e mede o que o sistema perde quando o conteúdo é pequeno na tela.</p>
+      <p>O programa é distribuído gratuitamente, como está, sem garantia. O código-fonte será aberto após a entrega do trabalho e a submissão do artigo.</p>
+    </div>
+    <dl class="ficha">
+      <dt>Autor</dt><dd>Tárcio Passos Freitas</dd>
+      <dt>Orientadora</dt><dd>Pâmela Michele Cândida Cortez</dd>
+      <dt>Instituição</dt><dd>UEFS, Departamento de Exatas</dd>
+      <dt>Ano</dt><dd>2026</dd>
+      <dt>Versões</dt><dd><a href="https://github.com/TarcioPassosFreitas/guardiao/releases">histórico de versões</a></dd>
+      <dt>Contato</dt><dd><a href="https://github.com/TarcioPassosFreitas/guardiao/issues">dúvidas e problemas</a></dd>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="faixa">Guardião · TCC, UEFS, 2026 · Esta página não usa cookies, scripts nem rastreadores.</div>
+</footer>
+
+</body>
+</html>
